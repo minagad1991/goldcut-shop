@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المنتجات وطلب التوصيل | GOLDCUT</title>
+<meta name="description" content="تصفح منتجات GOLDCUT من اللحوم المصنعة واطلب توصيل مباشر لباب بيتك، الدفع عند الاستلام.">
+<link rel="icon" href="assets/goldcut-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<style>body{padding-bottom:90px}</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="index.html">
+      <img src="assets/goldcut-logo.png" alt="GOLDCUT">
+      <span class="brand-text">GOLDCUT</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" onclick="document.getElementById('nav-links').classList.toggle('open')">☰</button>
+    <nav class="nav-links" id="nav-links">
+      <a href="index.html">الرئيسية</a>
+      <a href="about.html">من نحن</a>
+      <a href="products.html" class="active">المنتجات</a>
+      <a href="contact.html">تواصل معنا</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero" style="padding-bottom:12px">
+  <div class="kicker">اطلب دلوقتي</div>
+  <h1>منتجاتنا</h1>
+  <p>اختار اللي يعجبك وأضفه للطلب، والدفع عند الاستلام</p>
+</section>
+
+<main style="padding-top:6px">
+  <div class="grid" id="product-grid"></div>
+</main>
+
+<div class="footer-note" style="padding-top:0">الدفع عند الاستلام فقط · هيتم التواصل معاك على التليفون لتأكيد الطلب</div>
+
+<footer class="site-footer" style="margin-top:10px">
+  <div class="footer-wrap">
+    <div>
+      <div class="footer-brand">
+        <img src="assets/goldcut-logo.png" alt="GOLDCUT">
+        <span class="brand-text">GOLDCUT</span>
+      </div>
+      <div class="footer-tagline">لحوم مصنعة بجودة فاخرة، توصيل لباب بيتك</div>
+    </div>
+    <div class="footer-links">
+      <div class="footer-col-title">روابط سريعة</div>
+      <a href="index.html">الرئيسية</a>
+      <a href="about.html">من نحن</a>
+      <a href="products.html">المنتجات</a>
+      <a href="contact.html">تواصل معنا</a>
+    </div>
+  </div>
+  <div class="footer-note">© <span id="year"></span> GOLDCUT — جميع الحقوق محفوظة</div>
+</footer>
+
+<div class="cart-bar" id="cart-bar" style="display:none">
+  <div>
+    <div class="cart-info" id="cart-count">0 منتج</div>
+    <div class="cart-total" id="cart-total">0 ج</div>
+  </div>
+  <button class="checkout-btn" id="checkout-open-btn" onclick="openCheckout()">إتمام الطلب</button>
+</div>
+
+<div class="overlay" id="checkout-overlay">
+  <div class="sheet">
+    <div class="sheet-title"><span>بيانات التوصيل</span><button class="close-x" onclick="closeCheckout()">✕</button></div>
+
+    <div class="field"><label>الاسم</label><input id="ck-name" placeholder="اكتب اسمك"></div>
+    <div class="field"><label>رقم التليفون</label><input id="ck-phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></div>
+    <div class="field"><label>العنوان بالتفصيل</label><textarea id="ck-address" placeholder="الحي، الشارع، رقم العمارة والدور..."></textarea></div>
+    <div class="field"><label>المنطقة</label><select id="ck-zone" onchange="updateOrderSummary()"></select></div>
+    <div class="field"><label>ملاحظات (اختياري)</label><input id="ck-notes" placeholder="أي تفاصيل إضافية"></div>
+
+    <div id="order-summary" style="margin:14px 0"></div>
+
+    <button class="submit-btn" id="submit-order-btn" onclick="submitOrder()">تأكيد الطلب — الدفع عند الاستلام</button>
+  </div>
+</div>
+
+<div class="overlay" id="success-overlay">
+  <div class="sheet" style="text-align:center">
+    <div class="success-icon">✅</div>
+    <div class="sheet-title" style="justify-content:center">تم استلام طلبك</div>
+    <div class="success-msg">شكراً <b id="success-name"></b>، طلبك اتسجل وهيتم التواصل معاك على <b id="success-phone"></b> لتأكيد التوصيل.<br><br>الدفع عند الاستلام.</div>
+    <button class="submit-btn" style="margin-top:20px" onclick="closeSuccess()">تمام</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+// ---- Firebase (dedicated "goldcut-shop" project — fully separate from the accounts system) ----
+firebase.initializeApp({
+  apiKey: "AIzaSyBGUl1OVceoLlg76hNrXMwqMTiNib-il-g",
+  authDomain: "goldcut-shop.firebaseapp.com",
+  projectId: "goldcut-shop",
+  storageBucket: "goldcut-shop.firebasestorage.app",
+  messagingSenderId: "1090974203472",
+  appId: "1:1090974203472:web:a481171f27c6522e8b1b55"
+});
+const db = firebase.firestore();
+
+// ---- Placeholder catalog & delivery zones ----
+// These are SAMPLE values so the site works out of the box. Replace them for
+// real use by editing the "config/catalog" document in the Firebase console
+// (Firestore Database > Data) — no code changes needed. The site reads that
+// document at load time and uses it instead of these defaults when present.
+let PRODUCTS = [
+  { name: "بسطرمة فاخر", price: 430, unit: "كيلو" },
+  { name: "سجق شرقي", price: 250, unit: "كيلو" },
+  { name: "لانشون لحمة جاف", price: 220, unit: "كيلو" },
+  { name: "كفتة 500 جرام", price: 190, unit: "علبة" },
+  { name: "برجر لحمة", price: 210, unit: "كيلو" },
+  { name: "هوت دوج لحمة", price: 200, unit: "علبة" }
+];
+let ZONES = [
+  { name: "داخل المدينة", fee: 25 },
+  { name: "مناطق قريبة", fee: 40 },
+  { name: "مناطق بعيدة", fee: 60 }
+];
+
+let CART = {}; // { productName: qty }
+
+function fmt(n){ return Number(n).toLocaleString('ar-EG') + ' ج'; }
+
+function loadCatalog(){
+  db.collection('config').doc('catalog').get().then(function(doc){
+    if (doc.exists) {
+      const d = doc.data();
+      if (Array.isArray(d.products) && d.products.length) PRODUCTS = d.products;
+      if (Array.isArray(d.zones) && d.zones.length) ZONES = d.zones;
+    }
+  }).catch(function(e){ console.log('catalog load failed, using defaults:', e.message); })
+    .finally(function(){ renderProducts(); renderZones(); });
+}
+
+function renderProducts(){
+  const grid = document.getElementById('product-grid');
+  grid.innerHTML = PRODUCTS.map(function(p, i){
+    const qty = CART[p.name] || 0;
+    return '<div class="card">'
+      + '<div class="card-name">' + p.name + '</div>'
+      + '<div class="card-price">' + fmt(p.price) + ' / ' + p.unit + '</div>'
+      + (qty > 0
+          ? '<div class="qty-row">'
+              + '<button class="qty-btn" onclick="changeQty(' + i + ',-1)">−</button>'
+              + '<div class="qty-val">' + qty + '</div>'
+              + '<button class="qty-btn" onclick="changeQty(' + i + ',1)">+</button>'
+            + '</div>'
+          : '<button class="add-btn" onclick="changeQty(' + i + ',1)">أضف للطلب</button>')
+      + '</div>';
+  }).join('');
+}
+
+function changeQty(i, delta){
+  const p = PRODUCTS[i];
+  const cur = CART[p.name] || 0;
+  const next = Math.max(0, cur + delta);
+  if (next === 0) delete CART[p.name]; else CART[p.name] = next;
+  renderProducts();
+  renderCartBar();
+}
+
+function cartItems(){
+  return Object.keys(CART).map(function(name){
+    const p = PRODUCTS.find(function(x){ return x.name === name; });
+    return { name: name, price: p ? p.price : 0, unit: p ? p.unit : '', qty: CART[name] };
+  });
+}
+
+function cartSubtotal(){
+  return cartItems().reduce(function(sum, it){ return sum + it.price * it.qty; }, 0);
+}
+
+function renderCartBar(){
+  const items = cartItems();
+  const bar = document.getElementById('cart-bar');
+  if (!items.length) { bar.style.display = 'none'; return; }
+  bar.style.display = 'flex';
+  const count = items.reduce(function(s, it){ return s + it.qty; }, 0);
+  document.getElementById('cart-count').textContent = count + ' منتج';
+  document.getElementById('cart-total').textContent = fmt(cartSubtotal());
+}
+
+function renderZones(){
+  const sel = document.getElementById('ck-zone');
+  sel.innerHTML = ZONES.map(function(z){
+    return '<option value="' + z.name + '">' + z.name + ' — رسوم توصيل ' + fmt(z.fee) + '</option>';
+  }).join('');
+  updateOrderSummary();
+}
+
+function currentZoneFee(){
+  const name = document.getElementById('ck-zone').value;
+  const z = ZONES.find(function(x){ return x.name === name; });
+  return z ? z.fee : 0;
+}
+
+function updateOrderSummary(){
+  const items = cartItems();
+  const sub = cartSubtotal();
+  const fee = currentZoneFee();
+  const box = document.getElementById('order-summary');
+  box.innerHTML = items.map(function(it){
+    return '<div class="order-line"><span>' + it.name + ' × ' + it.qty + '</span><span>' + fmt(it.price * it.qty) + '</span></div>';
+  }).join('')
+  + '<div class="order-line"><span>رسوم التوصيل</span><span>' + fmt(fee) + '</span></div>'
+  + '<div class="order-line total"><span>الإجمالي</span><span>' + fmt(sub + fee) + '</span></div>';
+}
+
+function openCheckout(){
+  if (!Object.keys(CART).length) return;
+  updateOrderSummary();
+  document.getElementById('checkout-overlay').classList.add('open');
+}
+function closeCheckout(){
+  document.getElementById('checkout-overlay').classList.remove('open');
+}
+function closeSuccess(){
+  document.getElementById('success-overlay').classList.remove('open');
+  location.reload();
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(function(){ t.style.display = 'none'; }, 2500);
+}
+
+let SUBMITTING = false;
+function submitOrder(){
+  if (SUBMITTING) return;
+  const name = document.getElementById('ck-name').value.trim();
+  const phone = document.getElementById('ck-phone').value.trim();
+  const address = document.getElementById('ck-address').value.trim();
+  const zone = document.getElementById('ck-zone').value;
+  const notes = document.getElementById('ck-notes').value.trim();
+
+  if (!name) return showToast('اكتب اسمك');
+  if (!/^0\d{9,10}$/.test(phone)) return showToast('اكتب رقم تليفون صحيح');
+  if (!address) return showToast('اكتب العنوان');
+
+  const items = cartItems();
+  if (!items.length) return showToast('السلة فاضية');
+
+  const fee = currentZoneFee();
+  const itemsTotal = cartSubtotal();
+
+  SUBMITTING = true;
+  const btn = document.getElementById('submit-order-btn');
+  btn.disabled = true;
+  btn.textContent = 'جاري الإرسال...';
+
+  db.collection('orders').add({
+    customerName: name,
+    phone: phone,
+    address: address,
+    zone: zone,
+    deliveryFee: fee,
+    items: items,
+    itemsTotal: itemsTotal,
+    grandTotal: itemsTotal + fee,
+    notes: notes,
+    status: 'جديد',
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(function(){
+    CART = {};
+    renderProducts();
+    renderCartBar();
+    closeCheckout();
+    document.getElementById('success-name').textContent = name;
+    document.getElementById('success-phone').textContent = phone;
+    document.getElementById('success-overlay').classList.add('open');
+  }).catch(function(e){
+    console.log('order submit failed:', e.message);
+    showToast('حصلت مشكلة، حاول تاني');
+  }).finally(function(){
+    SUBMITTING = false;
+    btn.disabled = false;
+    btn.textContent = 'تأكيد الطلب — الدفع عند الاستلام';
+  });
+}
+
+loadCatalog();
+</script>
+</body>
+</html>

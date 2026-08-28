@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تواصل معنا | GOLDCUT</title>
+<meta name="description" content="تواصل مع GOLDCUT للاستفسارات والطلبات — تليفون، واتساب، ومواعيد العمل.">
+<link rel="icon" href="assets/goldcut-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="nav-brand" href="index.html">
+      <img src="assets/goldcut-logo.png" alt="GOLDCUT">
+      <span class="brand-text">GOLDCUT</span>
+    </a>
+    <button class="nav-toggle" id="nav-toggle" onclick="document.getElementById('nav-links').classList.toggle('open')">☰</button>
+    <nav class="nav-links" id="nav-links">
+      <a href="index.html">الرئيسية</a>
+      <a href="about.html">من نحن</a>
+      <a href="products.html">المنتجات</a>
+      <a href="contact.html" class="active">تواصل معنا</a>
+      <a class="nav-cta" href="products.html">اطلب دلوقتي</a>
+    </nav>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="kicker">إحنا في خدمتك</div>
+  <h1>تواصل معنا</h1>
+  <p>أي استفسار أو طلب، تقدر توصلنا بأكتر من طريقة</p>
+</section>
+
+<main>
+  <section class="section">
+    <div class="contact-grid">
+      <div class="contact-card">
+        <div class="icon">📞</div>
+        <h3>اتصل بينا</h3>
+        <a href="tel:+20xxxxxxxxxx">01xxxxxxxxx</a>
+        <p class="hint">متاحين للرد على استفساراتك وطلباتك</p>
+      </div>
+      <div class="contact-card">
+        <div class="icon">🟢</div>
+        <h3>واتساب</h3>
+        <a href="https://wa.me/20xxxxxxxxxx" target="_blank" rel="noopener">تواصل عبر واتساب</a>
+        <p class="hint">أسرع طريقة للرد على استفسارك</p>
+      </div>
+      <div class="contact-card">
+        <div class="icon">⏰</div>
+        <h3>مواعيد العمل</h3>
+        <div class="value">يوميًا 10 صباحًا – 10 مساءً</div>
+        <p class="hint">استقبال الطلبات طول اليوم</p>
+      </div>
+      <div class="contact-card">
+        <div class="icon">🚚</div>
+        <h3>مناطق التوصيل</h3>
+        <div class="value">داخل المدينة والمناطق المجاورة</div>
+        <p class="hint">الرسوم بتختلف حسب المنطقة — تظهر تلقائيًا في صفحة الطلب</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-narrow">
+    <div class="cta-banner">
+      <h2>عايز تطلب دلوقتي؟</h2>
+      <p>تصفح المنتجات وأضف طلبك مباشرة، والدفع عند الاستلام</p>
+      <a class="btn btn-primary" href="products.html">اذهب لصفحة الطلب</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-wrap">
+    <div>
+      <div class="footer-brand">
+        <img src="assets/goldcut-logo.png" alt="GOLDCUT">
+        <span class="brand-text">GOLDCUT</span>
+      </div>
+      <div class="footer-tagline">لحوم مصنعة بجودة فاخرة، توصيل لباب بيتك</div>
+    </div>
+    <div class="footer-links">
+      <div class="footer-col-title">روابط سريعة</div>
+      <a href="index.html">الرئيسية</a>
+      <a href="about.html">من نحن</a>
+      <a href="products.html">المنتجات</a>
+      <a href="contact.html">تواصل معنا</a>
+    </div>
+  </div>
+  <div class="footer-note">© <span id="year"></span> GOLDCUT — جميع الحقوق محفوظة</div>
+</footer>
+
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
